@@ -38,3 +38,8 @@ class ArchivePaths(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'Duplicate archive path'):
                 build_tar_gz({'src/app.js': 'one', alias: 'two'})
         self.assertEqual(len(archive_modes(build_tar_gz({'src/app.js': 'one', 'test/app.js': 'two'}))), 2)
+
+    def test_file_directory_collisions_and_dot_path(self):
+        for files in [{'src': 'file', 'src/a.js': 'child'}, {'src/a.js': 'child', 'src': 'file'}, {'./': 'invalid'}]:
+            with self.assertRaisesRegex(ValueError, 'archive path'):
+                build_tar_gz(files)

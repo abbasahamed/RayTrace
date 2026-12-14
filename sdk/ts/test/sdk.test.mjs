@@ -147,3 +147,10 @@ test('project files must resolve to distinct archive destinations', () => {
   }
   assert.ok(buildTarGz({ 'src/app.js': 'one', 'test/app.js': 'two' }).length);
 });
+
+
+test('archive rejects a file colliding with a parent directory in either order', () => {
+  for (const files of [{src: 'file', 'src/a.js': 'child'}, {'src/a.js': 'child', src: 'file'}, {'./': 'invalid'}]) {
+    assert.throws(() => buildTarGz(files), /archive path/i);
+  }
+});

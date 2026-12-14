@@ -125,13 +125,20 @@ function buildTarGzWithModes(files, modes = new Map()) {
     throw new Error('Archive must contain at least one file');
   }
   const destinations = new Set();
+  const directories = new Set();
   for (const [rawPath, content] of entries) {
     const rel = String(rawPath).replace(/^\/+/, '');
     if (!rel || rel.split(/[\\/]/).includes('..') || rel.includes('\0')) {
       throw new Error(`Invalid archive file path: ${rawPath}`);
     }
     const destination = rel.split('/').filter(part => part && part !== '.').join('/');
-    if (destinations.has(destination)) throw new Error(`Duplicate archive path: ${rawPath}`);
+    if (!destination || destinations.has(destination) || directories.has(destination)) throw new Error(`Duplicate archive path: ${rawPath}`);
+    const parts = destination.split('/');
+    for (let i = 1; i < parts.length; i++) {
+      const parent = parts.slice(0, i).join('/');
+      if (destinations.has(parent)) throw new Error(`Duplicate archive path: ${rawPath}`);
+      directories.add(parent);
+    }
     destinations.add(destination);
     const data = Buffer.isBuffer(content) ? content : Buffer.from(content);
     let name = rel;

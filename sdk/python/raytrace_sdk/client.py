@@ -79,13 +79,20 @@ def _build_tar_gz(files: Mapping[str, str | bytes], modes: Mapping[str, int] | N
     with gzip.GzipFile(fileobj=buf, mode='wb', mtime=0) as gz:
         with tarfile.open(fileobj=gz, mode='w') as tar:
             destinations = set()
+            directories = set()
             for raw_path, content in files.items():
                 rel = str(raw_path).lstrip('/')
                 if not rel or '\0' in rel or '..' in re.split(r'[\\/]', rel):
                     raise ValueError(f'Invalid archive path: {raw_path}')
                 destination = PurePosixPath(rel)
-                if destination in destinations:
+                if str(destination) == '.' or destination in destinations or destination in directories:
                     raise ValueError(f'Duplicate archive path: {raw_path}')
+                for parent in destination.parents:
+                    if str(parent) == '.':
+                        continue
+                    if parent in destinations:
+                        raise ValueError(f'Duplicate archive path: {raw_path}')
+                    directories.add(parent)
                 destinations.add(destination)
                 data = content.encode('utf-8') if isinstance(content, str) else bytes(content)
                 info = tarfile.TarInfo(rel)
