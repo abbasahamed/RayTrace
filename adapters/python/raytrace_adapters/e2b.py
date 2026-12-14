@@ -48,9 +48,10 @@ class E2BTransport:
     def write_bytes(self, path: str, data: bytes) -> None:
         b64 = base64.b64encode(data).decode("ascii")
         cmd = (
-            f"python3 -c \"import base64, pathlib; "
-            f"p = pathlib.Path({path!r}); p.parent.mkdir(parents=True, exist_ok=True); "
-            f"p.write_bytes(base64.b64decode({b64!r}))\""
+            "python3 -c 'import base64, pathlib, sys; "
+            "p = pathlib.Path(sys.argv[1]); p.parent.mkdir(parents=True, exist_ok=True); "
+            "p.write_bytes(base64.b64decode(sys.argv[2]))' "
+            f"{shlex.quote(path)} {shlex.quote(b64)}"
         )
         res = self.run_host(cmd, as_root=True, timeout=60)
         if res.exit_code != 0:
