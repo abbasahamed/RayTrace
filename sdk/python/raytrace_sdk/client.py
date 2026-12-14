@@ -778,12 +778,12 @@ class _MastersResource:
         return data
 
     def update(self, master_id: str, *, description: str | None = None,
-               default_env_profile: str | None = None, setup_script: str | None = None,
+               default_env_profile: Any = UNSET, setup_script: str | None = None,
                active_version: int | None = None) -> dict[str, Any]:
         body: dict[str, Any] = {}
         if description is not None:
             body['description'] = description
-        if default_env_profile is not None:
+        if default_env_profile is not UNSET:
             body['default_env_profile'] = default_env_profile
         if setup_script is not None:
             body['setup_script'] = setup_script

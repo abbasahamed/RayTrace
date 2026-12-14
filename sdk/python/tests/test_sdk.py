@@ -133,6 +133,12 @@ class PythonSdkTests(unittest.TestCase):
         self.assertEqual(updated['active_version'], 1)
         self.assertEqual(updated['setup_script'], 'pip install numpy')
 
+        rt.masters.update(mid, default_env_profile=None)
+        self.assertEqual(seen['payload'], {'default_env_profile': None})
+
+        rt.masters.update(mid, description='clear-check')
+        self.assertEqual(seen['payload'], {'description': 'clear-check'})
+
     def test_build_tar_gz_rejects_nul_and_traversal_while_keeping_valid_paths(self):
         import io
         import tarfile
