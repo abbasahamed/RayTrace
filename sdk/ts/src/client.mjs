@@ -124,11 +124,15 @@ function buildTarGzWithModes(files, modes = new Map()) {
   if (!entries.length) {
     throw new Error('Archive must contain at least one file');
   }
+  const destinations = new Set();
   for (const [rawPath, content] of entries) {
     const rel = String(rawPath).replace(/^\/+/, '');
     if (!rel || rel.split(/[\\/]/).includes('..') || rel.includes('\0')) {
       throw new Error(`Invalid archive file path: ${rawPath}`);
     }
+    const destination = rel.split('/').filter(part => part && part !== '.').join('/');
+    if (destinations.has(destination)) throw new Error(`Duplicate archive path: ${rawPath}`);
+    destinations.add(destination);
     const data = Buffer.isBuffer(content) ? content : Buffer.from(content);
     let name = rel;
     if (Buffer.byteLength(rel, 'utf8') > 99) {

@@ -30,3 +30,11 @@ class ArchivePermissionTests(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class ArchivePaths(unittest.TestCase):
+    def test_distinct_destinations(self):
+        for alias in ['/src/app.js', './src/app.js', 'src//app.js', 'src/./app.js']:
+            with self.assertRaisesRegex(ValueError, 'Duplicate archive path'):
+                build_tar_gz({'src/app.js': 'one', alias: 'two'})
+        self.assertEqual(len(archive_modes(build_tar_gz({'src/app.js': 'one', 'test/app.js': 'two'}))), 2)

@@ -140,3 +140,10 @@ test('masters.update rolls back activeVersion and updates setupScript', async ()
   assert.equal(updated.active_version, 1);
   assert.equal(updated.setup_script, 'pip install numpy');
 });
+
+test('project files must resolve to distinct archive destinations', () => {
+  for (const alias of ['/src/app.js', './src/app.js', 'src//app.js', 'src/./app.js']) {
+    assert.throws(() => buildTarGz({ 'src/app.js': 'one', [alias]: 'two' }), /duplicate archive path/i);
+  }
+  assert.ok(buildTarGz({ 'src/app.js': 'one', 'test/app.js': 'two' }).length);
+});

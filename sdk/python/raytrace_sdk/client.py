@@ -7,7 +7,7 @@ import io
 import json
 import math
 import os
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 import re
 import shutil
 import subprocess
@@ -78,10 +78,15 @@ def _build_tar_gz(files: Mapping[str, str | bytes], modes: Mapping[str, int] | N
     buf = io.BytesIO()
     with gzip.GzipFile(fileobj=buf, mode='wb', mtime=0) as gz:
         with tarfile.open(fileobj=gz, mode='w') as tar:
+            destinations = set()
             for raw_path, content in files.items():
                 rel = str(raw_path).lstrip('/')
                 if not rel or '\0' in rel or '..' in re.split(r'[\\/]', rel):
                     raise ValueError(f'Invalid archive path: {raw_path}')
+                destination = PurePosixPath(rel)
+                if destination in destinations:
+                    raise ValueError(f'Duplicate archive path: {raw_path}')
+                destinations.add(destination)
                 data = content.encode('utf-8') if isinstance(content, str) else bytes(content)
                 info = tarfile.TarInfo(rel)
                 info.size = len(data)
